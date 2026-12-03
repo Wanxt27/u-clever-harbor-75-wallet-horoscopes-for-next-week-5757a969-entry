@@ -20,11 +20,18 @@ for (const name of readdirSync(outDir)) {
 
 writeFileSync(join(outDir, "entry.txt"), LINE + "\n", "utf8");
 
-// Verify what was written: one line, within the word and byte limits.
+// Verify what was written: one line, within the word and byte limits,
+// with no trailing whitespace and an exact byte count on re-read.
 const back = readFileSync(join(outDir, "entry.txt"), "utf8");
 const trimmed = back.trim();
 if (trimmed !== LINE) {
   throw new Error("entry.txt content does not match the horoscope line");
+}
+if (back !== LINE + "\n") {
+  throw new Error("entry.txt must be the line plus exactly one newline");
+}
+if (Buffer.byteLength(back, "utf8") !== Buffer.byteLength(LINE, "utf8") + 1) {
+  throw new Error("entry.txt byte length mismatch on re-read");
 }
 if (back.split("\n").filter((l) => l.length > 0).length !== 1) {
   throw new Error("entry.txt must hold exactly one line");
